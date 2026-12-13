@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  KCL_VERSION: v0.13.1
+  KCL_PKG_PATH: /home/runner/.kcl-modules
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install KCL
+        run: |
+          curl -fsSL "https://github.com/kcl-lang/cli/releases/download/${KCL_VERSION}/kcl-${KCL_VERSION}-linux-amd64.tar.gz" | sudo tar -xz -C /usr/local/bin kcl
+          kcl version
+
+      - name: Tests, lint, docs
+        run: make check

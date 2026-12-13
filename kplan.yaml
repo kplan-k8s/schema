@@ -1,0 +1,12 @@
+apiVersion: kplan.io/v1alpha1
+kind: KPlanSchema
+# the schema's version, as in kcl.mod (make version raises both)
+version: 0.1.18
+spec:
+  # How far back this schema is compatible: the oldest schema versions that packages (and
+  # handlers) and platform settings may be written for to render with it. A breaking change
+  # raises the bound (README: Compatibility).
+  compatible:
+    # the first bounds: everything in use was on 0.1.17 when they were introduced
+    packages: 0.1.17
+    settings: 0.1.17

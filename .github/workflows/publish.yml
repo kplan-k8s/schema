@@ -1,0 +1,41 @@
+name: publish
+
+# A version tag (make release: the version of kplan.yaml and kcl.mod, e.g. 0.1.18) publishes the
+# schema as ghcr.io/<owner>/schema:<version>, after make check.
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  KCL_VERSION: v0.13.1
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag is the version of kplan.yaml and kcl.mod
+        run: |
+          v=$(bin/version-tick.sh get); m=$(bin/version-tick.sh get kcl.mod)
+          [ "$v" = "$GITHUB_REF_NAME" ] && [ "$m" = "$GITHUB_REF_NAME" ] ||
+            { echo "tag $GITHUB_REF_NAME: kplan.yaml has $v, kcl.mod $m"; exit 1; }
+
+      - name: Install KCL
+        run: |
+          curl -fsSL "https://github.com/kcl-lang/cli/releases/download/${KCL_VERSION}/kcl-${KCL_VERSION}-linux-amd64.tar.gz" | sudo tar -xz -C /usr/local/bin kcl
+          kcl version
+
+      - name: Check and build
+        run: make check build
+
+      - name: Push
+        env:
+          PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$PASSWORD" | kcl registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+          make push CUSTOM_OCI="ghcr.io/${GITHUB_REPOSITORY_OWNER}"

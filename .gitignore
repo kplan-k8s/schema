@@ -1,0 +1,5 @@
+kcl.mod.lock
+# build output of `make build`
+build/
+# runner files left behind by `kcl test` after compile errors
+_kcl_test_*.k
